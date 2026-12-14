@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_espresso_deep">#0F0B0A</color>
+    <color name="bg_espresso_roast">#1A1412</color>
+    <color name="glass_surface">#1FFFFFFF</color>
+    <color name="glass_input_bg">#14FFFFFF</color>
+    <color name="glass_border_gold">#33D4A373</color>
+    <color name="glass_input_border">#40A89B93</color>
+    <color name="accent_crema_gold">#D4A373</color>
+    <color name="accent_caramel_dark">#C68B59</color>
+    <color name="gold_pill_bg">#26D4A373</color>
+    <color name="text_milk_white">#F5EFEA</color>
+    <color name="text_latte_foam">#A89B93</color>
+    <color name="status_success">#4CAF50</color>
+    <color name="success_pill_bg">#264CAF50</color>
+    <color name="status_danger">#E57373</color>
+    <color name="danger_pill_bg">#26E57373</color>
+</resources>

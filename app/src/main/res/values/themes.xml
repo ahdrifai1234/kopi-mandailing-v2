@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KopiMandailingV2" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent_crema_gold</item>
+        <item name="colorPrimaryVariant">@color/accent_caramel_dark</item>
+        <item name="colorOnPrimary">@color/bg_espresso_roast</item>
+        <item name="colorSecondary">@color/accent_crema_gold</item>
+        <item name="colorOnSecondary">@color/bg_espresso_roast</item>
+        <item name="android:statusBarColor">@color/bg_espresso_deep</item>
+        <item name="android:navigationBarColor">@color/bg_espresso_roast</item>
+        <item name="android:windowBackground">@color/bg_espresso_deep</item>
+    </style>
+</resources>

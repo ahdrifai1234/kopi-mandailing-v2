@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kopi Mandailing V2</string>
+    <string name="splash_title">KOPI MANDAILING V2</string>
+    <string name="splash_tagline">Authentic Sumatra Specialty Coffee</string>
+    <string name="splash_loading">Memuat racikan kopi...</string>
+
+    <string name="login_header">Selamat Datang Kembali</string>
+    <string name="lbl_username">Username</string>
+    <string name="hint_username">Masukkan username</string>
+    <string name="lbl_password">Password</string>
+    <string name="hint_password">Masukkan password</string>
+    <string name="lbl_status">Status Akses</string>
+    <string name="btn_login">MASUK</string>
+    <string name="no_account_prompt">Belum punya akun? </string>
+    <string name="link_register">Belum punya akun? Daftar Sekarang</string>
+
+    <string name="reg_title">Buat Akun Member</string>
+    <string name="reg_subtitle">Nikmati promo khusus Kopi Mandailing V2</string>
+    <string name="lbl_fullname">Nama Lengkap</string>
+    <string name="hint_fullname">Nama lengkap Anda</string>
+    <string name="hint_reg_username">Buat username</string>
+    <string name="hint_reg_password">Buat password baru</string>
+    <string name="btn_register">REGISTER</string>
+    <string name="btn_reset">RESET</string>
+    <string name="link_login">Sudah punya akun? Login Di Sini</string>
+
+    <string name="dash_greeting">Selamat datang,</string>
+    <string name="btn_logout">Logout</string>
+
+    <string name="nav_home">Beranda</string>
+    <string name="nav_order">Pesanan</string>
+    <string name="nav_wishlist">Favorit</string>
+    <string name="nav_member">Reward</string>
+    <string name="nav_info">Kedai</string>
+
+    <string name="user_restriction_note">Mode Pelanggan Aktif: Pengubahan jadwal dan informasi kedai hanya dapat dilakukan oleh Admin.</string>
+</resources>
