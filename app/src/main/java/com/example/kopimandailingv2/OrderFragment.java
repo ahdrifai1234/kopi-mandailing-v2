@@ -57,15 +57,24 @@ public class OrderFragment extends Fragment {
         orderList.add(new OrderItem("V60 Mandailing Wine", "No Sugar", "Suhu hangat", "Selesai", 34000));
     }
 
-    /**
-     * Tujuan: Menambahkan pesanan langsung dari katalog Beranda ke daftar pesanan aktif.
-     * @param coffeeName ! String [Wajib] Nama menu kopi.
-     * @param price      ! int [Wajib] Harga satuan dalam Rupiah.
-     * @param note       ! String [Wajib] Catatan asal pesanan.
-     */
     public static void addOrderFromCatalog(String coffeeName, int price, String note) {
         orderList.add(0, new OrderItem(coffeeName, "Normal Sugar", note, "Sedang Diseduh", price));
         Log.d(TAG, "OrderFragment: Masuk dari Beranda -> " + coffeeName + " (Rp " + price + ")");
+    }
+
+    public static int getActiveOrderCount() {
+        int count = 0;
+        for (OrderItem item : orderList) {
+            if (!"Selesai".equalsIgnoreCase(item.status)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static String getTotalRevenueFormatted() {
+        NumberFormat formatter = NumberFormat.getInstance(new Locale("id", "ID"));
+        return "Rp " + formatter.format(totalRevenue);
     }
 
     private LinearLayout llOrderList;
@@ -117,13 +126,21 @@ public class OrderFragment extends Fragment {
             orderList.add(0, new OrderItem(chosenMenu, chosenSugar, note, "Sedang Diseduh", price));
             etOrderNote.setText("");
             renderOrders();
+            notifyDashboardSummary();
 
             Log.d(TAG, "OrderFragment: Pesanan baru -> " + chosenMenu + " (" + chosenSugar + "), Rp " + price);
             Toast.makeText(requireContext(), "Pesanan " + chosenMenu + " dikirim ke barista!", Toast.LENGTH_SHORT).show();
         });
 
         renderOrders();
+        notifyDashboardSummary();
         return view;
+    }
+
+    private void notifyDashboardSummary() {
+        if (getActivity() instanceof DashboardActivity) {
+            ((DashboardActivity) getActivity()).refreshAdminSummary();
+        }
     }
 
     private int getMenuPrice(String menuName) {
@@ -264,6 +281,7 @@ public class OrderFragment extends Fragment {
                     completedCount += 1;
                     updateRevenueDisplay();
                     renderOrders();
+                    notifyDashboardSummary();
                     Log.d(TAG, "OrderFragment: Pesanan selesai -> " + order.coffeeName);
                     Toast.makeText(requireContext(), "Pesanan " + order.coffeeName + " selesai!", Toast.LENGTH_SHORT).show();
                 });
@@ -289,6 +307,7 @@ public class OrderFragment extends Fragment {
                 String removedName = orderList.get(indexToRemove).coffeeName;
                 orderList.remove(indexToRemove);
                 renderOrders();
+                notifyDashboardSummary();
                 Log.d(TAG, "OrderFragment: Pesanan dihapus -> " + removedName);
                 Toast.makeText(requireContext(), removedName + " dihapus dari daftar pesanan", Toast.LENGTH_SHORT).show();
             });
@@ -301,8 +320,7 @@ public class OrderFragment extends Fragment {
     }
 
     private void updateRevenueDisplay() {
-        NumberFormat formatter = NumberFormat.getInstance(new Locale("id", "ID"));
-        tvRevenueTotal.setText("Rp " + formatter.format(totalRevenue));
+        tvRevenueTotal.setText(getTotalRevenueFormatted());
         tvRevenueCount.setText(completedCount + " Transaksi Selesai");
     }
 

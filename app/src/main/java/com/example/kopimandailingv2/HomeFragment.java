@@ -2,6 +2,7 @@ package com.example.kopimandailingv2;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -18,10 +19,18 @@ import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * File: app/src/main/java/com/example/kopimandailingv2/HomeFragment.java
+ * Tujuan: Menampilkan promo (User) atau panel kelola katalog (Admin) serta daftar kopi.
+ */
 public class HomeFragment extends Fragment {
+
+    private static final String TAG = "KopiMandailingLog";
 
     private static class CoffeeItem {
         String name;
@@ -35,7 +44,18 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    private final List<CoffeeItem> coffeeList = new ArrayList<>();
+    private static final List<CoffeeItem> coffeeList = new ArrayList<>();
+
+    static {
+        coffeeList.add(new CoffeeItem("Mandailing Arabica Espresso", "Hot / Strong Roast", "Rp 22.000"));
+        coffeeList.add(new CoffeeItem("Mandailing Aren Latte", "Signature Milk Coffee", "Rp 28.000"));
+        coffeeList.add(new CoffeeItem("V60 Mandailing Wine", "Manual Brew Specialty", "Rp 34.000"));
+    }
+
+    public static int getMenuCount() {
+        return coffeeList.size();
+    }
+
     private LinearLayout llCatalog;
     private boolean isAdmin = false;
 
@@ -49,27 +69,52 @@ public class HomeFragment extends Fragment {
             isAdmin = "Admin".equalsIgnoreCase(status);
         }
 
+        LinearLayout cardPromoGlass = view.findViewById(R.id.card_promo_glass);
         LinearLayout llAdminMenuBar = view.findViewById(R.id.ll_admin_menu_bar);
         AppCompatButton btnAdminAddMenu = view.findViewById(R.id.btn_admin_add_menu);
         AppCompatButton btnPromoOrder = view.findViewById(R.id.btn_promo_order);
         llCatalog = view.findViewById(R.id.ll_coffee_catalog);
 
+        // User melihat promo pelanggan; Admin fokus pada panel kelola menu
+        cardPromoGlass.setVisibility(isAdmin ? View.GONE : View.VISIBLE);
         llAdminMenuBar.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
 
-        if (coffeeList.isEmpty()) {
-            coffeeList.add(new CoffeeItem("Mandailing Arabica Espresso", "Hot / Strong Roast", "Rp 22.000"));
-            coffeeList.add(new CoffeeItem("Mandailing Aren Latte", "Signature Milk Coffee", "Rp 28.000"));
-            coffeeList.add(new CoffeeItem("V60 Mandailing Wine", "Manual Brew Specialty", "Rp 34.000"));
-        }
-
-        btnPromoOrder.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Promo Mandailing Aren Latte (Diskon 20%) dipilih!", Toast.LENGTH_SHORT).show()
-        );
+        btnPromoOrder.setOnClickListener(v -> {
+            OrderFragment.addOrderFromCatalog("Mandailing Aren Latte", 22400, "Promo Diskon 20%");
+            Toast.makeText(requireContext(), "Promo Mandailing Aren Latte ditambahkan ke pesanan!", Toast.LENGTH_SHORT).show();
+            navigateToOrderTab();
+        });
 
         btnAdminAddMenu.setOnClickListener(v -> showAddOrEditDialog(null));
 
         renderCatalog();
         return view;
+    }
+
+    private void navigateToOrderTab() {
+        Log.d(TAG, "HomeFragment: Berpindah otomatis ke tab Pesanan");
+        BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_nav_view);
+        if (bottomNav != null) {
+            bottomNav.setSelectedItemId(R.id.nav_order);
+        }
+    }
+
+    private void notifyDashboardSummary() {
+        if (getActivity() instanceof DashboardActivity) {
+            ((DashboardActivity) getActivity()).refreshAdminSummary();
+        }
+    }
+
+    private int parsePrice(String priceText) {
+        String digits = priceText.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) {
+            return 28000;
+        }
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException e) {
+            return 28000;
+        }
     }
 
     private void renderCatalog() {
@@ -139,9 +184,12 @@ public class HomeFragment extends Fragment {
                     dpToPx(38)
             );
             btnOrder.setLayoutParams(btnParams);
-            btnOrder.setOnClickListener(v ->
-                    Toast.makeText(requireContext(), item.name + " ditambahkan ke pesanan!", Toast.LENGTH_SHORT).show()
-            );
+            btnOrder.setOnClickListener(v -> {
+                int priceValue = parsePrice(item.price);
+                OrderFragment.addOrderFromCatalog(item.name, priceValue, "Dipesan dari Beranda");
+                Toast.makeText(requireContext(), item.name + " ditambahkan ke pesanan!", Toast.LENGTH_SHORT).show();
+                navigateToOrderTab();
+            });
 
             topRow.addView(infoCol);
             topRow.addView(btnOrder);
@@ -171,6 +219,7 @@ public class HomeFragment extends Fragment {
                 btnDelete.setOnClickListener(v -> {
                     coffeeList.remove(index);
                     renderCatalog();
+                    notifyDashboardSummary();
                     Toast.makeText(requireContext(), item.name + " dihapus dari katalog", Toast.LENGTH_SHORT).show();
                 });
 
@@ -236,6 +285,7 @@ public class HomeFragment extends Fragment {
                         Toast.makeText(requireContext(), "Menu berhasil diperbarui!", Toast.LENGTH_SHORT).show();
                     }
                     renderCatalog();
+                    notifyDashboardSummary();
                 })
                 .setNegativeButton("Batal", null)
                 .show();
